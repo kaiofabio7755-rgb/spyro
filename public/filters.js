@@ -22,6 +22,28 @@ export const formatOf = (ad) => (ad.media.length > 1 ? 'carousel' : ad.media[0]?
 
 const plain = (s) => (s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+const STOP = new Set(['a', 'o', 'e', 'as', 'os', 'de', 'da', 'do', 'das', 'dos', 'em', 'no', 'na', 'nos', 'nas', 'para', 'pra', 'por', 'com', 'um', 'uma', 'the', 'of', 'for', 'and', 'to']);
+const topicCache = new Map();
+/** Uma expressão por palavra da pesquisa. Aceita singular e plural; palavra curta precisa bater inteira ("chá" não é "chave"). */
+function topicWords(q) {
+  if (topicCache.has(q)) return topicCache.get(q);
+  const all = plain(q).match(/[\p{L}\p{N}]+/gu) ?? [], main = all.filter((w) => !STOP.has(w));
+  const list = (main.length ? main : all).map((w) => {
+    const root = w.length > 3 ? w.replace(/s$/, '') : w;
+    return new RegExp(`(?<![\\p{L}\\p{N}])${root}${root.length > 4 ? '' : 's?(?![\\p{L}\\p{N}])'}`, 'u');
+  });
+  topicCache.set(q, list);
+  return list;
+}
+/** 2: a pesquisa aparece em destaque. 1: aparece no resto do anúncio. 0: não aparece, ou é uma grande marca que não foi pesquisada. */
+export function relevance(ad, q) {
+  const words = topicWords(q), has = (parts) => { const hay = plain(parts.join(' ')); return words.every((re) => re.test(hay)); };
+  if (!words.length) return 2;
+  if (ad.brand && !has([ad.pageName])) return 0;
+  if (has([ad.title, ad.pageName, (ad.text ?? '').slice(0, 150)])) return 2;
+  return has([ad.text, ad.title, ad.description, ad.pageName, (ad.domain ?? '').replace(/[.-]/g, ' ')]) ? 1 : 0;
+}
+
 /** Tudo menos o formato, que é aplicado depois para os contadores de cada formato ficarem certos. */
 export function matches(ad, f, now) {
   const d = daysOf(ad, now) ?? 0, dest = destinationOf(ad);

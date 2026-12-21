@@ -4,7 +4,8 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { search, closeBrowser } from './lib/miner.js';
+import { search, searchTopic, closeBrowser } from './lib/miner.js';
+import { isBrand } from './lib/brands.js';
 import { createStore } from './lib/store.js';
 import { createRadar } from './lib/radar.js';
 import { createSwipe, isFacebookMedia } from './lib/swipe.js';
@@ -39,7 +40,7 @@ async function streamSearch(req, res, params) {
   res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
   const send = (event, data) => { if (!res.writableEnded && !res.destroyed) res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); };
   try {
-    const result = await search(query, { signal: ac.signal, onCount: (count) => send('count', { count }), onBatch: (ads) => { store.record(ads, query.country); send('ads', ads); } });
+    const result = await (query.pageId ? search : searchTopic)(query, { signal: ac.signal, onCount: (count) => send('count', { count }), onBatch: (ads) => { store.record(ads, query.country); send('ads', ads.map((a) => ({ ...a, brand: isBrand(a) }))); } });
     send('done', result);
   } catch (e) {
     if (!ac.signal.aborted) { console.error(e); send('fail', { message: e.message.split('\n')[0] }); }

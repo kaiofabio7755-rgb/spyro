@@ -7,6 +7,7 @@
 ## O que ele faz
 
 - **Pesquisa** na Biblioteca de Anúncios em tempo real, por palavra e país.
+- **Mostra só o que é do assunto**: esconde anúncios sem a palavra pesquisada e grandes marcas. Dá para desligar na lateral.
 - **Filtra** por dias no ar, formato, número de anúncios, WhatsApp, anunciante e status.
 - **Ofertas Escaladas**: ranking das ofertas com mais anúncios ativos, separado por tipo.
 - **Crescimento**: mede os anunciantes a cada dia e mostra quem está subindo ou caindo.

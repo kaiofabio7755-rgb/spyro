@@ -87,6 +87,9 @@
       <fieldset><legend>Status</legend>
         <select id="fStatus" aria-label="Status"><option value="active">Ativos</option><option value="inactive">Inativos</option><option value="all">Todos</option></select>
       </fieldset>
+      <fieldset id="topicBox"><legend>Assunto</legend>
+        <label class="switch"><span><b>Só sobre a pesquisa</b><small>Oculta anúncios sem a palavra e grandes marcas</small></span><input id="fTopic" type="checkbox" role="switch" checked></label>
+      </fieldset>
       <fieldset><legend>Destino do anúncio</legend>
         <label class="switch"><span><b>Somente WhatsApp</b><small>Mostra ofertas que levam ao WhatsApp</small></span><input id="fWhats" type="checkbox" role="switch"></label>
       </fieldset>
@@ -112,7 +115,7 @@
           <button data-format="image" title="Imagem" aria-label="Imagem"><span data-icon="image"></span><i></i></button>
           <button data-format="carousel" title="Carrossel" aria-label="Carrossel"><span data-icon="stack"></span><i></i></button>
         </div>
-        <select id="sort" aria-label="Ordenar"><option value="">Ordem da pesquisa</option><option value="days">Mais dias no ar</option><option value="new">Mais recentes</option><option value="copies">Mais criativos iguais</option><option value="page">Anunciante com mais anúncios</option></select>
+        <select id="sort" aria-label="Ordenar"><option value="">Mais relevantes</option><option value="days">Mais dias no ar</option><option value="new">Mais recentes</option><option value="copies">Mais criativos iguais</option><option value="page">Anunciante com mais anúncios</option></select>
       </div>
       <div id="empty" class="empty"></div>
       <div id="grid" class="grid"></div>

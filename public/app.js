@@ -1,4 +1,4 @@
-import { activeCount, daysOf as days, defaults, formatOf, matches } from './filters.js';
+import { activeCount, daysOf as days, defaults, formatOf, matches, relevance } from './filters.js';
 
 const $ = (id) => document.getElementById(id);
 const ICONS = {
@@ -125,7 +125,10 @@ function select(tab) {
 
 // ---------- lista ----------
 const filters = { ...defaults(), blocked: store.get('blocked', []) }; // os bloqueios valem para as próximas buscas
-const listAds = () => (view === 'swipe' ? saved : current?.ads ?? []);
+let onTopic = store.get('onTopic', true); // só anúncios sobre a palavra pesquisada
+const score = (a) => (view === 'swipe' || !current?.q ? 2 : relevance(a, current.q));
+const listAds = () => (view === 'swipe' ? saved : (current?.ads ?? []).filter((a) => !onTopic || score(a) > 0));
+function setTopic(on) { onTopic = on; store.set('onTopic', on); render(); }
 const passing = () => listAds().filter((a) => matches(a, view === 'swipe' ? filters : { ...filters, status: 'all' }));
 
 const wide = matchMedia('(min-width:1001px)');
@@ -155,7 +158,7 @@ function visibleAds(pass) {
     copies: (a, b) => b.copies - a.copies,
     page: (a, b) => perPage[b.pageId] - perPage[a.pageId] || a.pageId.localeCompare(b.pageId),
   }[$('sort').value];
-  return by ? out.sort(by) : out;
+  return out.sort(by ?? ((a, b) => score(b) - score(a)));
 }
 
 const img = (src, props) => el('img', { src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => { e.target.style.visibility = 'hidden'; }, ...props });
@@ -245,6 +248,8 @@ function renderSide(pass) {
   setValue('fCopies', filters.minCopies);
   $('fStatus').value = view === 'swipe' ? filters.status : current?.status ?? 'active';
   $('fWhats').checked = filters.onlyWhats;
+  $('fTopic').checked = onTopic;
+  $('topicBox').hidden = view === 'swipe' || !current?.q;
   document.querySelectorAll('[data-block]').forEach((b) => {
     const on = filters.blocked.includes(b.dataset.block);
     b.setAttribute('aria-pressed', String(on));
@@ -303,6 +308,8 @@ function render() {
   $('status').replaceChildren(...(total ? [el('strong', {}, plural(ads.length, 'resultado', 'resultados')), ` de ${plural(new Set(ads.map((a) => a.pageId)).size, 'anunciante', 'anunciantes')} ${where}`] : []));
   const sub = [plural(total, 'carregado', 'carregados')];
   if (!showSwipe && t?.count != null) sub.push(`cerca de ${nf.format(t.count)} na Biblioteca`);
+  const offTopic = showSwipe ? 0 : total - listAds().length;
+  if (offTopic) sub.push(`${plural(offTopic, 'oculto', 'ocultos')} por fugir do assunto`);
   if (running) sub.push('carregando mais');
   if (!showSwipe && t?.error) sub.push(t.error);
   $('substatus').textContent = total && !showSwipe ? sub.join(' · ') : '';
@@ -311,7 +318,8 @@ function render() {
   let box = [];
   const msg = (h, p, btn, fn) => [mark(), el('h1', {}, h), el('p', {}, p), btn && el('button', { class: 'primary', onclick: fn }, btn)];
   if (!ads.length && (showSwipe || t)) {
-    if (total) box = msg('Nenhum anúncio passa nos filtros', 'Afrouxe os filtros para ver os anúncios coletados.', 'Limpar filtros', () => { clearFilters(); render(); });
+    if (total && offTopic === total) box = running ? [el('p', {}, 'Os primeiros anúncios fogem do assunto. Procurando mais.')] : msg('Nenhum anúncio sobre a pesquisa', 'O Facebook só devolveu anúncios sem essa palavra. Tente outra ou veja tudo o que veio.', 'Mostrar todos', () => setTopic(false));
+    else if (total) box = msg('Nenhum anúncio passa nos filtros', 'Afrouxe os filtros para ver os anúncios coletados.', 'Limpar filtros', () => { clearFilters(); render(); });
     else if (showSwipe) box = msg('Seu Swipe está vazio', 'Use o marcador de um anúncio para guardá-lo aqui, com imagem e vídeo salvos no seu computador.');
     else if (running) box = [el('p', {}, 'Buscando na Biblioteca de Anúncios. Os primeiros levam alguns segundos.'), el('div', { class: 'grid', 'aria-hidden': 'true' }, Array.from({ length: 8 }, () => el('div', { class: 'skel' })))];
     else if (t.state === 'error') box = msg('A busca não funcionou', t.error, 'Tentar de novo', () => run(t));
@@ -652,6 +660,7 @@ document.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => {
 }; });
 $('fStatus').onchange = (e) => setStatus(e.target.value);
 const setBlocked = (list) => { filters.blocked = list; store.set('blocked', list); };
+$('fTopic').onchange = (e) => setTopic(e.target.checked);
 $('fWhats').onchange = (e) => {
   filters.onlyWhats = e.target.checked;
   if (filters.onlyWhats) setBlocked(filters.blocked.filter((x) => x !== 'whats'));
