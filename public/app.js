@@ -1,4 +1,4 @@
-import { activeCount, daysOf as days, defaults, fixRange, formatOf, matches, relevance } from './filters.js';
+import { activeCount, daysOf as days, defaults, fixRange, formatOf, matches, relevance, strayBrand } from './filters.js';
 
 const $ = (id) => document.getElementById(id);
 const ICONS = {
@@ -134,10 +134,12 @@ function select(tab) {
 
 // ---------- lista ----------
 const filters = { ...defaults(), blocked: store.get('blocked', []) }; // os bloqueios valem para as próximas buscas
-let onTopic = store.get('onTopic', true); // só anúncios sobre a palavra pesquisada
+let onTopic = store.get('inText', false); // só anúncios com a palavra pesquisada no texto
+let noBrands = store.get('noBrands', true);
 const score = (a) => (view === 'swipe' || !current?.q ? 2 : relevance(a, current.q));
-const listAds = () => (view === 'swipe' ? saved : (current?.ads ?? []).filter((a) => !onTopic || score(a) > 0));
-function setTopic(on) { onTopic = on; store.set('onTopic', on); render(); }
+const listAds = () => (view === 'swipe' ? saved : (current?.ads ?? []).filter((a) => (!onTopic || score(a) > 0) && !(noBrands && current.q && strayBrand(a, current.q))));
+function setTopic(on) { onTopic = on; store.set('inText', on); render(); }
+function setBrands(on) { noBrands = on; store.set('noBrands', on); render(); }
 const passing = () => listAds().filter((a) => matches(a, view === 'swipe' ? filters : { ...filters, status: 'all' }));
 
 const wide = matchMedia('(min-width:1001px)');
@@ -272,6 +274,7 @@ function renderSide(pass) {
   $('fStatus').value = view === 'swipe' ? filters.status : current?.status ?? homeStatus;
   $('fWhats').checked = filters.onlyWhats;
   $('fTopic').checked = onTopic;
+  $('fBrands').checked = noBrands;
   $('topicBox').hidden = view === 'swipe' || (!home && !current?.q);
   document.querySelectorAll('[data-block]').forEach((b) => {
     const on = filters.blocked.includes(b.dataset.block);
@@ -332,7 +335,7 @@ function render() {
   const sub = [plural(total, 'carregado', 'carregados')];
   if (!showSwipe && t?.count != null) sub.push(`cerca de ${nf.format(t.count)} na Biblioteca`);
   const offTopic = showSwipe ? 0 : total - listAds().length;
-  if (offTopic) sub.push(`${plural(offTopic, 'oculto', 'ocultos')} por fugir do assunto`);
+  if (offTopic) sub.push(`${plural(offTopic, 'oculto', 'ocultos')} em Assunto`);
   if (running) sub.push('carregando mais');
   if (!showSwipe && t?.error) sub.push(t.error);
   $('substatus').textContent = total && !showSwipe ? sub.join(' · ') : '';
@@ -341,7 +344,7 @@ function render() {
   let box = [];
   const msg = (h, p, btn, fn) => [mark(), el('h1', {}, h), el('p', {}, p), btn && el('button', { class: 'primary', onclick: fn }, btn)];
   if (!ads.length && (showSwipe || t)) {
-    if (total && offTopic === total) box = running ? [el('p', {}, 'Os primeiros anúncios fogem do assunto. Procurando mais.')] : msg('Nenhum anúncio sobre a pesquisa', 'O Facebook só devolveu anúncios sem essa palavra. Tente outra ou veja tudo o que veio.', 'Mostrar todos', () => setTopic(false));
+    if (total && offTopic === total) box = running ? [el('p', {}, 'Os primeiros anúncios ficaram ocultos em Assunto. Procurando mais.')] : msg('Nenhum anúncio sobre a pesquisa', 'Os filtros de Assunto esconderam tudo o que veio.', 'Mostrar todos', () => { setBrands(false); setTopic(false); });
     else if (total) box = msg('Nenhum anúncio passa nos filtros', 'Afrouxe os filtros para ver os anúncios coletados.', 'Limpar filtros', () => { clearFilters(); render(); });
     else if (showSwipe) box = msg('Seu Swipe está vazio', 'Use o marcador de um anúncio para guardá-lo aqui, com imagem e vídeo salvos no seu computador.');
     else if (running) box = [el('p', {}, 'Buscando na Biblioteca de Anúncios. Os primeiros levam alguns segundos.'), el('div', { class: 'grid', 'aria-hidden': 'true' }, Array.from({ length: 8 }, () => el('div', { class: 'skel' })))];
@@ -688,6 +691,7 @@ document.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => {
 }; });
 $('fStatus').onchange = (e) => setStatus(e.target.value);
 const setBlocked = (list) => { filters.blocked = list; store.set('blocked', list); };
+$('fBrands').onchange = (e) => setBrands(e.target.checked);
 $('fTopic').onchange = (e) => setTopic(e.target.checked);
 $('fWhats').onchange = (e) => {
   filters.onlyWhats = e.target.checked;

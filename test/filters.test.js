@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activeCount, defaults, destinationOf, fixRange, formatOf, matches, relevance } from '../public/filters.js';
+import { activeCount, defaults, destinationOf, fixRange, formatOf, matches, relevance, strayBrand } from '../public/filters.js';
 
 const DAY = 86400, now = 100 * DAY * 1000;
 const ad = (d = {}) => ({ active: true, start: 90 * DAY, end: null, copies: 2, pageId: '1', pageName: 'Loja', domain: 'a.com', text: 'Diagnóstico Rápido', media: [{ type: 'video' }], ...d });
@@ -42,7 +42,7 @@ test('relevância: a pesquisa precisa aparecer no anúncio', () => {
 });
 test('relevância: grande marca só aparece quando foi pesquisada', () => {
   const nike = { brand: true, pageName: 'Shopee', text: 'atividades na Shopee' };
-  assert.equal(relevance(ad(nike), 'atividades'), 0); assert.equal(relevance(ad(nike), 'shopee'), 2);
+  assert.ok(strayBrand(ad(nike), 'atividades')); assert.ok(!strayBrand(ad(nike), 'shopee')); assert.ok(!strayBrand(ad(), 'atividades'));
 });
 test('relevância: preço com e sem centavos', () => {
   const r = (q, text) => relevance(ad({ text }), q), q = 'por apenas R$10,00';

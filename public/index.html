@@ -96,7 +96,9 @@
         <select id="fStatus" aria-label="Status"><option value="active">Ativos</option><option value="inactive">Inativos</option><option value="all">Todos</option></select>
       </fieldset>
       <fieldset id="topicBox"><legend>Assunto</legend>
-        <label class="switch"><span><b>Só sobre a pesquisa</b><small>Oculta anúncios sem a palavra e grandes marcas</small></span><input id="fTopic" type="checkbox" role="switch" checked></label>
+        <div class="stack">
+        <label class="switch"><span><b>Ocultar grandes marcas</b><small>Bancos, lojas e apps conhecidos</small></span><input id="fBrands" type="checkbox" role="switch" checked></label>
+        <label class="switch"><span><b>Só com a palavra no texto</b><small>Esconde quem só usa a palavra na imagem ou no vídeo</small></span><input id="fTopic" type="checkbox" role="switch"></label></div>
       </fieldset>
       <fieldset><legend>Destino do anúncio</legend>
         <label class="switch"><span><b>Somente WhatsApp</b><small>Mostra ofertas que levam ao WhatsApp</small></span><input id="fWhats" type="checkbox" role="switch"></label>

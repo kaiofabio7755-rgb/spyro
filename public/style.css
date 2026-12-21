@@ -137,13 +137,15 @@ main{padding-block:20px 64px}
 #homeFilters{margin-top:14px;background:var(--card);border:1px solid var(--line-2);border-radius:18px;padding:22px;display:grid;gap:22px}
 #homeFilters #rules{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 18px;align-items:end}
 #homeFilters #rules>fieldset{grid-column:span 2}
-#homeFilters #rules>:is(#topicBox,#topicBox+fieldset){grid-column:span 3;align-self:stretch}
+#homeFilters #rules>:is(#topicBox,#topicBox+fieldset){grid-column:1/-1}
 #homeFilters #rules>.blocks{grid-column:1/-1}
 #homeFilters .blocks .two{grid-template-columns:repeat(4,minmax(0,1fr))}
 #homeFilters .formats{background:var(--inset)}
 #homeFilters .formats button{flex:1;justify-content:center}
 #homeFilters .formats i,.toolbar .formats em{display:none}
 .formats em{font-style:normal;font-weight:500}
+.stack{display:grid;gap:8px}
+#homeFilters .stack{grid-template-columns:repeat(2,minmax(0,1fr))}
 .homefoot{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:16px}
 .homefoot p{margin:0;font-size:13px;color:var(--muted)}
 .ghost:disabled{opacity:.45;cursor:default}
@@ -371,6 +373,7 @@ dialog[open]{animation:fade .18s ease-out}
   main{padding-block:14px 32px}
   .search{flex-wrap:wrap}
   #homeFilters{padding:16px}
+  #homeFilters .stack{grid-template-columns:minmax(0,1fr)}
   .options{gap:10px}
   #homeFilters #rules{display:flex;flex-direction:column;align-items:stretch}
 

@@ -44,14 +44,16 @@ function topicWords(q) {
   topicCache.set(q, list);
   return list;
 }
-/** 2: a pesquisa aparece em destaque. 1: aparece no resto do anúncio. 0: não aparece, ou é uma grande marca que não foi pesquisada. */
+/** 2: a pesquisa aparece em destaque. 1: aparece no resto do anúncio. 0: não aparece no texto (pode estar só na imagem ou no vídeo). */
 export function relevance(ad, q) {
   const words = topicWords(q), has = (parts) => { const hay = plain(parts.join(' ')); return words.every((re) => re.test(hay)); };
   if (!words.length) return 2;
-  if (ad.brand && !has([ad.pageName])) return 0;
   if (has([ad.title, ad.pageName, (ad.text ?? '').slice(0, 150)])) return 2;
   return has([ad.text, ad.title, ad.description, ad.pageName, (ad.domain ?? '').replace(/[.-]/g, ' ')]) ? 1 : 0;
 }
+
+/** Grande marca que não foi pesquisada pelo nome. */
+export const strayBrand = (ad, q) => !!ad.brand && !topicWords(q).every((re) => re.test(plain(ad.pageName)));
 
 /** Tudo menos o formato, que é aplicado depois para os contadores de cada formato ficarem certos. */
 export function matches(ad, f, now) {
