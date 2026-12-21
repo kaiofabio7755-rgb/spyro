@@ -23,11 +23,26 @@ Na primeira vez ele leva alguns segundos para se preparar. Depois abre em <http:
 
 O Windows pode avisar que o arquivo veio da internet. Se você baixou desta página, clique em **Mais informações** e em **Executar assim mesmo**.
 
-É preciso ter o Google Chrome ou o Microsoft Edge instalado. O Spyro usa um deles sem mostrar a janela.
+O Spyro usa o Google Chrome ou o Microsoft Edge, sem mostrar a janela. O Edge já vem no Windows.
 
-## Minerar sozinho todo dia
+## Como instalar (Mac)
+
+1. Instale o **Node.js**, versão LTS: <https://nodejs.org/pt/download>
+2. Instale o **Google Chrome**, se ainda não tiver. O Safari não funciona com o Spyro.
+3. Nesta página, clique em **Code** e depois em **Download ZIP**. Abra o ZIP para extrair a pasta.
+4. Na pasta, abra o arquivo **`iniciar.command`**.
+
+Na primeira vez o Mac deve bloquear o arquivo, porque ele veio da internet. Se você baixou desta página, feche o aviso, abra **Ajustes do Sistema > Privacidade e Segurança**, desça até a mensagem sobre o `iniciar.command` e clique em **Abrir Mesmo Assim**. Se o Terminal pedir acesso à pasta, permita.
+
+Se mesmo assim não abrir, abra o **Terminal**, digite `bash` e um espaço, arraste o `iniciar.command` para a janela e aperte Enter.
+
+Depois ele abre em <http://localhost:3777>. Deixe a janela do Terminal aberta enquanto usar.
+
+## Minerar sozinho todo dia (só Windows)
 
 Abra `ligar-mineracao-diaria.bat` e escolha o horário. O computador precisa estar ligado, com você conectado ao Windows. Para parar, abra `desligar-mineracao-diaria.bat`. Se mudar a pasta de lugar, ligue de novo.
+
+No Mac, a mineração roda quando você abre as **Ofertas Escaladas**, se a última tiver mais de 12 horas.
 
 ## Como atualizar
 
