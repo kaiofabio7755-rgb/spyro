@@ -41,10 +41,17 @@
       <select id="country" aria-label="País"></select>
       <button id="go" class="primary">Pesquisar</button>
     </form>
+    <div id="options" class="options">
+      <button id="toggleHome" type="button" class="ghost" aria-expanded="false" aria-controls="homeFilters"><span data-icon="sliders"></span>Filtros <b id="homeCount" class="count"></b></button>
+      <label class="limit"><span>Anúncios<span class="long"> por busca</span></span> <select id="limit" aria-label="Anúncios por busca"><option>50</option><option selected>100</option><option>200</option><option>500</option></select></label>
+    </div>
+    <div id="homeFilters" role="group" aria-label="Filtros da pesquisa" hidden>
+      <fieldset id="homeFormat"><legend>Formato</legend></fieldset>
+      <div class="homefoot"><p>Os filtros valem para a próxima pesquisa e continuam na lateral dos resultados.</p><button id="resetHome" type="button" class="ghost">Limpar filtros</button></div>
+    </div>
     <div id="words" class="words">
       <h2>Palavras salvas</h2>
       <div id="wordlist"></div>
-      <label class="limit">Anúncios por busca <select id="limit"><option>50</option><option selected>100</option><option>200</option><option>500</option></select></label>
     </div>
   </section>
 
@@ -80,6 +87,7 @@
         <button id="resetFilters" class="icon" aria-label="Limpar filtros" title="Limpar filtros" data-icon="reset"></button>
         <button id="closeSide" class="icon" aria-label="Fechar filtros" title="Fechar filtros" data-icon="x"></button></div>
       <label class="field"><span data-icon="search"></span><input id="fText" type="search" placeholder="Buscar nos resultados" aria-label="Buscar nos resultados" autocomplete="off"></label>
+      <div id="rules">
       <fieldset><legend>Tempo rodando (dias)</legend>
         <div class="two"><div><label for="fMin">Mínimo</label><div class="stepper"><button type="button" data-step="-1" data-for="fMin" aria-label="Diminuir">−</button><input id="fMin" type="number" inputmode="numeric" min="0" value="0"><button type="button" data-step="1" data-for="fMin" aria-label="Aumentar">+</button></div></div><div><label for="fMax">Máximo</label><div class="stepper"><button type="button" data-step="-1" data-for="fMax" aria-label="Diminuir">−</button><input id="fMax" type="number" inputmode="numeric" min="0" placeholder="∞"><button type="button" data-step="1" data-for="fMax" aria-label="Aumentar">+</button></div></div></div>
       </fieldset>
@@ -93,7 +101,7 @@
       <fieldset><legend>Destino do anúncio</legend>
         <label class="switch"><span><b>Somente WhatsApp</b><small>Mostra ofertas que levam ao WhatsApp</small></span><input id="fWhats" type="checkbox" role="switch"></label>
       </fieldset>
-      <fieldset><legend>Bloqueios automáticos</legend>
+      <fieldset class="blocks"><legend>Bloqueios automáticos</legend>
         <div class="two">
           <button class="block" data-block="whats" aria-pressed="false"><span data-icon="WHATSAPP"></span><b>WhatsApp</b><small>Visível</small></button>
           <button class="block" data-block="insta" aria-pressed="false"><span data-icon="INSTAGRAM"></span><b>Instagram</b><small>Visível</small></button>
@@ -101,6 +109,7 @@
           <button class="block" data-block="none" aria-pressed="false"><span data-icon="ban"></span><b>Sem link</b><small>Visível</small></button>
         </div>
       </fieldset>
+      </div>
       <details id="pages"><summary>Anunciantes <span id="pagesCount" class="num"></span></summary><div id="pagelist"></div></details>
       <div id="applySide"><button class="primary">Ver anúncios</button></div>
     </aside>
@@ -108,12 +117,12 @@
       <div class="toolbar">
         <div class="summary"><p id="status" role="status"></p><p id="substatus"></p></div>
         <button id="saveWord" class="ghost">Salvar palavra</button>
-        <button id="toggleSide" class="ghost" aria-controls="side"><span data-icon="sliders"></span>Filtros <b id="filterCount"></b></button>
+        <button id="toggleSide" class="ghost" aria-controls="side"><span data-icon="sliders"></span>Filtros <b id="filterCount" class="count"></b></button>
         <div class="formats" id="formats" role="group" aria-label="Formato">
-          <button data-format="" title="Todos" aria-label="Todos os formatos"><span data-icon="AUDIENCE_NETWORK"></span><i></i></button>
-          <button data-format="video" title="Vídeo" aria-label="Vídeo"><span data-icon="video"></span><i></i></button>
-          <button data-format="image" title="Imagem" aria-label="Imagem"><span data-icon="image"></span><i></i></button>
-          <button data-format="carousel" title="Carrossel" aria-label="Carrossel"><span data-icon="stack"></span><i></i></button>
+          <button data-format="" title="Todos" aria-label="Todos os formatos"><span data-icon="AUDIENCE_NETWORK"></span><em>Todos</em><i></i></button>
+          <button data-format="video" title="Vídeo" aria-label="Vídeo"><span data-icon="video"></span><em>Vídeo</em><i></i></button>
+          <button data-format="image" title="Imagem" aria-label="Imagem"><span data-icon="image"></span><em>Imagem</em><i></i></button>
+          <button data-format="carousel" title="Carrossel" aria-label="Carrossel"><span data-icon="stack"></span><em>Carrossel</em><i></i></button>
         </div>
         <select id="sort" aria-label="Ordenar"><option value="">Mais relevantes</option><option value="days">Mais dias no ar</option><option value="new">Mais recentes</option><option value="copies">Mais criativos iguais</option><option value="page">Anunciante com mais anúncios</option></select>
       </div>

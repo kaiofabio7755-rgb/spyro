@@ -71,6 +71,8 @@ async function api(url, opts) {
   return b;
 }
 
+let homeStatus = 'active'; // status escolhido na tela inicial, antes de pesquisar
+let homeOpen = store.get('homeFilters', false);
 let tabs = store.get('tabs', []).map(newTab);
 let current = null;
 let view = 'discover'; // discover | scaled | swipe
@@ -109,11 +111,18 @@ function run(tab) {
   return true;
 }
 
+const atHome = () => view === 'discover' && !current;
 function openTab(data) {
+  if (atHome()) {
+    data = { ...data, status: homeStatus };
+    Object.assign(filters, { text: '', hiddenPages: [] }); // são da lista anterior e não aparecem na tela inicial
+  }
   let tab = tabs.find((t) => t.country === data.country && (data.pageId ? t.pageId === data.pageId : !t.pageId && t.q.toLowerCase() === data.q.toLowerCase()));
   if (!tab) { tab = newTab(data); tabs.push(tab); }
+  if (data.status) tab.status = data.status;
   select(tab);
   run(tab);
+  scrollTo(0, 0);
 }
 function select(tab) {
   current = tab;
@@ -140,6 +149,7 @@ function clearFilters() {
   store.set('blocked', []);
 }
 function setStatus(value) {
+  if (atHome()) { homeStatus = value; return render(); }
   if (view === 'swipe') { filters.status = value; return render(); }
   if (!current || current.status === value) return render();
   const before = current.status;
@@ -232,7 +242,20 @@ function renderGo() { $('go').textContent = canStop() ? 'Parar' : 'Pesquisar'; }
 
 const setValue = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v ?? ''; };
 let pagesKey = '';
+// Os mesmos controles servem à tela inicial e à lateral dos resultados.
+function placeFilters(home) {
+  if (home === $('homeFilters').contains($('rules'))) return;
+  if (home) { $('homeFormat').append($('formats')); $('homeFilters').prepend($('rules')); $('rules').after($('homeFormat')); } else { $('pages').before($('rules')); $('sort').before($('formats')); }
+}
 function renderSide(pass) {
+  const home = atHome();
+  placeFilters(home);
+  $('options').hidden = !home;
+  $('homeFilters').hidden = !home || !homeOpen;
+  $('toggleHome').setAttribute('aria-expanded', String(homeOpen));
+  const chosen = activeCount({ ...filters, text: '', hiddenPages: [], status: 'all' }) + (homeStatus !== 'active' ? 1 : 0);
+  $('homeCount').textContent = chosen || '';
+  $('resetHome').disabled = !chosen;
   const noAds = view === 'swipe' && !saved.length, side = sideOpen && !noAds; // sem nada salvo não há o que filtrar
   $('toggleSide').hidden = noAds;
   $('results').classList.toggle('closed', !side);
@@ -246,10 +269,10 @@ function renderSide(pass) {
   setValue('fMin', filters.minDays);
   setValue('fMax', filters.maxDays);
   setValue('fCopies', filters.minCopies);
-  $('fStatus').value = view === 'swipe' ? filters.status : current?.status ?? 'active';
+  $('fStatus').value = view === 'swipe' ? filters.status : current?.status ?? homeStatus;
   $('fWhats').checked = filters.onlyWhats;
   $('fTopic').checked = onTopic;
-  $('topicBox').hidden = view === 'swipe' || !current?.q;
+  $('topicBox').hidden = view === 'swipe' || (!home && !current?.q);
   document.querySelectorAll('[data-block]').forEach((b) => {
     const on = filters.blocked.includes(b.dataset.block);
     b.setAttribute('aria-pressed', String(on));
@@ -282,7 +305,7 @@ function renderSide(pass) {
 
 function render() {
   renderTabs();
-  const home = view === 'discover' && !current;
+  const home = atHome();
   document.body.dataset.view = home ? 'home' : view;
   $('finder').hidden = view !== 'discover';
   $('hero').hidden = $('words').hidden = !home;
@@ -645,6 +668,10 @@ $('closeSide').onclick = $('scrim').onclick = $('applySide').firstChild.onclick 
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && sideOpen && !wide.matches && !$('detail').open) $('closeSide').click(); });
 wide.addEventListener('change', () => { sideOpen = wide.matches && store.get('side', true); render(); });
 $('resetFilters').onclick = () => { clearFilters(); if (view === 'swipe') render(); else setStatus('active'); };
+$('resetHome').onclick = () => { clearFilters(); homeStatus = 'active'; render(); $('toggleHome').focus(); };
+$('toggleHome').onclick = () => { homeOpen = !homeOpen; store.set('homeFilters', homeOpen); render(); };
+$('limit').value = store.get('limit', '100');
+$('limit').onchange = () => store.set('limit', $('limit').value);
 $('fText').oninput = (e) => { filters.text = e.target.value; render(); };
 const NUMBERS = { fMin: ['minDays', 0, 0], fMax: ['maxDays', 0, null], fCopies: ['minCopies', 1, 1] }; // [filtro, menor valor, vazio]
 for (const [id, [key, low, empty]] of Object.entries(NUMBERS)) {
