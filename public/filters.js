@@ -22,16 +22,25 @@ export const formatOf = (ad) => (ad.media.length > 1 ? 'carousel' : ad.media[0]?
 
 const plain = (s) => (s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-const STOP = new Set(['a', 'o', 'e', 'as', 'os', 'de', 'da', 'do', 'das', 'dos', 'em', 'no', 'na', 'nos', 'nas', 'para', 'pra', 'por', 'com', 'um', 'uma', 'the', 'of', 'for', 'and', 'to']);
+const STOP = new Set(['apenas', 'so', 'a', 'o', 'e', 'as', 'os', 'de', 'da', 'do', 'das', 'dos', 'em', 'no', 'na', 'nos', 'nas', 'para', 'pra', 'por', 'com', 'um', 'uma', 'the', 'of', 'for', 'and', 'to']);
+const PRICE = /r\$\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:[.,](\d{2}))?(?!\d)/g;
+/** "R$10,00" também encontra "R$ 10" e "10 reais", mas não "R$ 10,90" nem "R$ 100". */
+function priceWord(whole, cents = '00') {
+  const n = whole.replace(/\./g, '').replace(/\B(?=(\d{3})+$)/g, '\\.?');
+  const value = `${n}${cents === '00' ? '(?:[.,]00)?' : `[.,]${cents}`}(?!\\d|[.,]\\d)`;
+  return new RegExp(`r\\$\\s*${value}|(?<![\\d.,])${value}\\s*reais`, 'u');
+}
 const topicCache = new Map();
 /** Uma expressão por palavra da pesquisa. Aceita singular e plural; palavra curta precisa bater inteira ("chá" não é "chave"). */
 function topicWords(q) {
   if (topicCache.has(q)) return topicCache.get(q);
-  const all = plain(q).match(/[\p{L}\p{N}]+/gu) ?? [], main = all.filter((w) => !STOP.has(w));
-  const list = (main.length ? main : all).map((w) => {
+  const prices = [], rest = plain(q).replace(PRICE, (_, whole, cents) => { prices.push(priceWord(whole, cents)); return ' '; });
+  const all = rest.match(/[\p{L}\p{N}]+/gu) ?? [], main = all.filter((w) => !STOP.has(w));
+  const list = (main.length || prices.length ? main : all).map((w) => {
     const root = w.length > 3 ? w.replace(/s$/, '') : w;
     return new RegExp(`(?<![\\p{L}\\p{N}])${root}${root.length > 4 ? '' : 's?(?![\\p{L}\\p{N}])'}`, 'u');
   });
+  list.push(...prices);
   topicCache.set(q, list);
   return list;
 }
@@ -57,6 +66,9 @@ export function matches(ad, f, now) {
   const hay = plain([ad.text, ad.title, ad.description, ad.pageName, ad.domain].join(' '));
   return words.every((w) => hay.includes(w));
 }
+
+/** Um máximo menor que o mínimo esconderia tudo: nesse caso fica sem máximo. */
+export const fixRange = (f) => { if (f.maxDays != null && f.maxDays < Math.max(1, f.minDays)) f.maxDays = null; return f; };
 
 export function activeCount(f) {
   return [f.text.trim(), f.minDays > 0, f.maxDays != null, f.minCopies > 1, f.status !== 'all', f.onlyWhats, f.format, f.hiddenPages.length].filter(Boolean).length + f.blocked.length;

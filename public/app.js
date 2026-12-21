@@ -1,4 +1,4 @@
-import { activeCount, daysOf as days, defaults, formatOf, matches, relevance } from './filters.js';
+import { activeCount, daysOf as days, defaults, fixRange, formatOf, matches, relevance } from './filters.js';
 
 const $ = (id) => document.getElementById(id);
 const ICONS = {
@@ -673,16 +673,17 @@ $('toggleHome').onclick = () => { homeOpen = !homeOpen; store.set('homeFilters',
 $('limit').value = store.get('limit', '100');
 $('limit').onchange = () => store.set('limit', $('limit').value);
 $('fText').oninput = (e) => { filters.text = e.target.value; render(); };
-const NUMBERS = { fMin: ['minDays', 0, 0], fMax: ['maxDays', 0, null], fCopies: ['minCopies', 1, 1] }; // [filtro, menor valor, vazio]
+const NUMBERS = { fMin: ['minDays', 0, 0], fMax: ['maxDays', 1, null], fCopies: ['minCopies', 1, 1] }; // [filtro, menor valor, vazio]
 for (const [id, [key, low, empty]] of Object.entries(NUMBERS)) {
-  $(id).oninput = () => { const v = parseInt($(id).value, 10); filters[key] = Number.isNaN(v) ? empty : Math.max(low, v); render(); };
-  $(id).onblur = () => { $(id).value = filters[key] ?? ''; };
+  $(id).oninput = () => { const v = parseInt($(id).value, 10); filters[key] = Number.isNaN(v) || v < low ? empty : v; render(); };
+  $(id).onblur = () => { fixRange(filters); render(); $(id).value = filters[key] ?? ''; };
 }
 document.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => {
   const [key, low, empty] = NUMBERS[b.dataset.for], step = Number(b.dataset.step), v = filters[key];
-  // "Sem máximo" começa em 30 dias ao aumentar; abaixo de zero volta a ser sem máximo.
+  // "Sem máximo" começa em 30 dias ao aumentar; abaixo de 1, ou do mínimo, volta a ser sem máximo.
   if (v == null) filters[key] = step > 0 ? Math.max(30, filters.minDays) : null;
   else filters[key] = v + step < low ? empty : v + step;
+  fixRange(filters);
   render();
 }; });
 $('fStatus').onchange = (e) => setStatus(e.target.value);

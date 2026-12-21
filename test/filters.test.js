@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activeCount, defaults, destinationOf, formatOf, matches, relevance } from '../public/filters.js';
+import { activeCount, defaults, destinationOf, fixRange, formatOf, matches, relevance } from '../public/filters.js';
 
 const DAY = 86400, now = 100 * DAY * 1000;
 const ad = (d = {}) => ({ active: true, start: 90 * DAY, end: null, copies: 2, pageId: '1', pageName: 'Loja', domain: 'a.com', text: 'Diagnóstico Rápido', media: [{ type: 'video' }], ...d });
@@ -43,4 +43,15 @@ test('relevância: a pesquisa precisa aparecer no anúncio', () => {
 test('relevância: grande marca só aparece quando foi pesquisada', () => {
   const nike = { brand: true, pageName: 'Shopee', text: 'atividades na Shopee' };
   assert.equal(relevance(ad(nike), 'atividades'), 0); assert.equal(relevance(ad(nike), 'shopee'), 2);
+});
+test('relevância: preço com e sem centavos', () => {
+  const r = (q, text) => relevance(ad({ text }), q), q = 'por apenas R$10,00';
+  for (const s of ['por apenas R$10!', 'só R$ 10,00 hoje', 'Por R$10.', 'leve por 10 reais', 'de R$ 97 por R$\u00a010']) assert.equal(r(q, s), 2, s);
+  for (const s of ['12x de R$10,03', 'por R$ 100', 'até R$ 10.000,00', 'R$ 1.010 reais', 'por R$ 19,90', '110 reais']) assert.equal(r(q, s), 0, s);
+  assert.equal(r('R$ 19,90', 'por R$19,90'), 2); assert.equal(r('R$ 19,90', 'por R$19'), 0);
+  assert.equal(r('R$ 1997', 'por R$ 1.997,00'), 2); assert.equal(r('planner R$10', 'só R$10'), 0);
+});
+test('máximo de dias nunca fica abaixo do mínimo', () => {
+  assert.equal(fixRange({ minDays: 2, maxDays: 0 }).maxDays, null); assert.equal(fixRange({ minDays: 0, maxDays: 0 }).maxDays, null);
+  assert.equal(fixRange({ minDays: 2, maxDays: 2 }).maxDays, 2);
 });
